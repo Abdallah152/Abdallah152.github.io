@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ff4d6d">
+<title>✨ حددي شخصيتك ✨</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    font-family:Arial,sans-serif;
+    margin:0;
+    text-align:center;
+    color:#333;
+    background:linear-gradient(45deg,#ff9a9e,#fad0c4,#a18cd1,#fbc2eb);
+    background-size:400% 400%;
+    animation:bgMove 12s infinite alternate;
+    touch-action: manipulation;
+}
+
+@keyframes bgMove{
+0%{background-position:left}
+100%{background-position:right}
+}
+
+.container{
+    background:#fff;
+    width:96%;
+    max-width:850px;
+    margin:15px auto;
+    padding:30px;
+    border-radius:25px;
+    box-shadow:0 0 25px rgba(0,0,0,.25)
+}
+
+h1{color:#ff4d6d;font-size:28px}
+
+#question{
+    font-size:24px;
+    margin-bottom:20px;
+    line-height:1.6;
+}
+
+button{
+    display:block;
+    width:100%;
+    padding:14px;
+    margin:10px 0;
+    border:none;
+    border-radius:12px;
+    font-size:17px;
+    cursor:pointer;
+    background:#ff4d6d;
+    color:#fff
+}
+
+button:hover{opacity:.9}
+
+.hidden{display:none}
+.result{font-size:22px;margin-top:20px}
+
+.progress{
+    height:12px;
+    background:#eee;
+    border-radius:10px;
+    margin-bottom:20px;
+    overflow:hidden
+}
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:#ff4d6d;
+    transition:.3s
+}
+
+.theme-buttons button{
+    width:auto;
+    padding:7px 12px;
+    margin:4px;
+    font-size:13px
+}
+
+@media (max-width:600px){
+.container{padding:20px;border-radius:18px}
+h1{font-size:22px}
+#question{font-size:19px}
+button{font-size:16px;padding:12px}
+.result{font-size:18px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>✨ حددي شخصيتك ✨</h1>
+
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<div id="quiz">
+<p id="question"></p>
+<div id="answers"></div>
+</div>
+
+<div id="result" class="hidden result"></div>
+<button id="restart" class="hidden" onclick="restartQuiz()">إعادة الاختبار</button>
+
+<div class="theme-buttons">
+<p>🎨 الألوان:</p>
+<button onclick="setTheme(1)">وردي</button>
+<button onclick="setTheme(2)">بنفسجي</button>
+<button onclick="setTheme(3)">أزرق</button>
+<button onclick="setTheme(4)">غامق</button>
+<button onclick="autoTheme()">تلقائي</button>
+</div>
+</div>
+
+<script>
+const questions=[
+{question:"كيف تتصرفي في موقف محرج؟",answers:[
+{text:"أتوتر وأسكت",type:"A"},
+{text:"أضحك وأخفف الجو",type:"B"},
+{text:"أتصرف بثقة",type:"C"},
+{text:"أغير الموضوع",type:"D"}]},
+
+{question:"أكثر شيء يريحك؟",answers:[
+{text:"الهدوء",type:"A"},
+{text:"الناس",type:"B"},
+{text:"النجاح",type:"C"},
+{text:"الأمان",type:"D"}]},
+
+{question:"في الخلافات؟",answers:[
+{text:"أنسحب",type:"A"},
+{text:"أحاول أهدّي",type:"B"},
+{text:"أواجه",type:"C"},
+{text:"أتجنب",type:"D"}]},
+
+{question:"أنتِ في الصداقة؟",answers:[
+{text:"مستمعة",type:"A"},
+{text:"مرحة",type:"B"},
+{text:"قائدة",type:"C"},
+{text:"حنونة",type:"D"}]},
+
+{question:"قراراتك تعتمد على؟",answers:[
+{text:"المشاعر",type:"A"},
+{text:"اللحظة",type:"B"},
+{text:"العقل",type:"C"},
+{text:"راحة البال",type:"D"}]},
+
+{question:"لو عندك حلم؟",answers:[
+{text:"تفكري فيه فقط",type:"A"},
+{text:"تجربي فورًا",type:"B"},
+{text:"تخططي له",type:"C"},
+{text:"تتمني يتحقق",type:"D"}]},
+
+{question:"عبدو حبيبك شو بالنسبة الك؟ 😏",answers:[
+{text:"مجرد تسلية",type:"B"},
+{text:"إدمانك",type:"ABOUD"},
+{text:"صديق",type:"D"},
+{text:"عدوك",type:"C"}]}
+];
+
+let currentQuestion=0;
+let scores={A:0,B:0,C:0,D:0};
+let aboudMode=false; // 🔥 وضع روح عبود
+
+function showQuestion(){
+const q=questions[currentQuestion];
+document.getElementById("question").innerText=q.question;
+const ans=document.getElementById("answers");
+ans.innerHTML="";
+q.answers.forEach(a=>{
+let btn=document.createElement("button");
+btn.innerText=a.text;
+btn.onclick=()=>selectAnswer(a.type);
+ans.appendChild(btn);
+});
+updateProgress();
+}
+
+function selectAnswer(type){
+if(type==="ABOUD"){
+    aboudMode=true;
+    scores.A+=3; 
+}else{
+    scores[type]+=2;
+}
+currentQuestion++;
+if(currentQuestion<questions.length)showQuestion();
+else showResult();
+}
+
+function updateProgress(){
+let percent=(currentQuestion/questions.length)*100;
+document.getElementById("progressBar").style.width=percent+"%";
+}
+
+function showResult(){
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("restart").classList.remove("hidden");
+
+let resultText="";
+
+// ⭐ النتيجة الخاصة
+if(aboudMode){
+resultText="🔥 شخصية نادرة: روح عبود 🔥\nأنتِ شخصية عاطفية جدًا لكن عندك طاقة تعلق قوية، تحبي القرب، عندك مشاعر عميقة وروح مرحة لكن غامضة شوي. وجودك يترك أثر وما حدا ينساك.";
+}else{
+let maxType=Object.keys(scores).reduce((a,b)=>scores[a]>scores[b]?a:b);
+
+if(maxType==="A") resultText="🌙 شخصية عاطفية عميقة — مشاعرك تقودك.";
+if(maxType==="B") resultText="🎉 شخصية اجتماعية مرحة — طاقة إيجابية.";
+if(maxType==="C") resultText="👑 شخصية قيادية قوية — ثقة وسيطرة.";
+if(maxType==="D") resultText="💖 شخصية حنونة داعمة — أمان للناس.";
+}
+
+const resultDiv=document.getElementById("result");
+resultDiv.innerText=resultText;
+resultDiv.classList.remove("hidden");
+}
+
+function restartQuiz(){
+currentQuestion=0;
+scores={A:0,B:0,C:0,D:0};
+aboudMode=false;
+document.getElementById("quiz").classList.remove("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("restart").classList.add("hidden");
+showQuestion();
+}
+
+function setTheme(n){
+document.body.style.animation="none";
+if(n===1)document.body.style.background="linear-gradient(45deg,#ff9a9e,#fad0c4)";
+if(n===2)document.body.style.background="linear-gradient(45deg,#a18cd1,#fbc2eb)";
+if(n===3)document.body.style.background="linear-gradient(45deg,#89f7fe,#66a6ff)";
+if(n===4)document.body.style.background="linear-gradient(45deg,#232526,#414345)";
+}
+
+function autoTheme(){
+document.body.style.animation="bgMove 12s infinite alternate";
+document.body.style.background="linear-gradient(45deg,#ff9a9e,#fad0c4,#a18cd1,#fbc2eb)";
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
